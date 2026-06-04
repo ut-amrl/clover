@@ -1,0 +1,2 @@
+# Baseline summary function: average all observations into one descriptor.
+_target_: map.samplers.single_avg.SingleAvgObjRepSetExtractor

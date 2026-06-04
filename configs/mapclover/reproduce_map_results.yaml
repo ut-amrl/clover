@@ -1,0 +1,32 @@
+# @package _global_
+
+# Entry point: src/reproduce_map_results.py — reproduce the paper's MapCLOVER
+# table. Region-trained model + route-based map/query sequence permutations,
+# averaged. Defaults to MapCLOVER (content clustering + closest/max cosine).
+defaults:
+  - _self_
+  - /model: clover
+  - /paths: default
+  - /mapclover/dataset@dataset: coda_map_reproduce
+  - /mapclover/sampler: content_clustering
+  - /mapclover/scorer: closest
+
+data:
+  batch_size: 64
+  num_workers: 4
+
+project: "CLOVER (MapCLOVER)"
+task: "mapclover_reproduce"
+name: ${dataset.name}_${model.name}
+tags:
+  - "mapclover"
+  - "reproduce"
+
+ckpt_path: null
+seed: 42
+wandb: false
+
+# Number of route-based map/query permutations to average over, and whether to
+# merge traversal directions per route (the paper setting).
+max_permutations: 30
+use_merged_sequences: true

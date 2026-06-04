@@ -1,0 +1,15 @@
+# Query observations for inference against a map built from coda_map_gallery.
+# Complementary sequence set to the gallery. Override test_sequences to point at
+# your own query data.
+_target_: datasets.coda.CODataset
+root_dir: ${paths.data_dir}/CODa
+name: CODa_map_query
+split: "sequence"
+
+train_sequences: [11, 19, 4, 18, 7, 21]
+val_sequences: ${.train_sequences}
+test_sequences: [11, 19, 4, 18, 7, 21]
+
+skip_train: 50
+skip_val: 50
+skip_test: 50

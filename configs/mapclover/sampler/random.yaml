@@ -1,0 +1,4 @@
+# Baseline summary function: keep a random subset of observations.
+_target_: map.samplers.random.RandObjRepSetExtractor
+random_seed: 40
+num_rep_per_obj: 5

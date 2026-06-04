@@ -1,0 +1,40 @@
+# Bulk data that the Dockerfile does NOT need at build time.
+# These are bind-mounted into the container at runtime by run_docker.sh,
+# so they do not need to be baked into the image (or even sent as build
+# context). Without this, populated data/ and checkpoints/ trees can push
+# the build context to many GB.
+
+data/
+checkpoints/
+pretrained_models/
+
+# Build / cache / IDE artifacts.
+.git/
+.github/
+.venv/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local outputs / logs.
+output/
+outputs/
+logs/
+wandb/
+
+# Docs source (PDF is large; the in-image install does not need it).
+docs/
+
+# OS / editor cruft.
+.DS_Store
+*.swp
+*~
+
+# This file itself (cosmetic).
+.dockerignore

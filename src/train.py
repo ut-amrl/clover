@@ -46,7 +46,7 @@ def train(model, train_dataloader, val_dataloader, cfg):
             batch_time.update(time.time() - end)
             end = time.time()
 
-            if cfg.wandb:
+            if cfg.get("project"):
                 wandb.log({"train/loss": loss.item()}, step=step)
 
             rprint(
@@ -167,8 +167,8 @@ def validate(model, val_dataloader, cfg, step: int = 0):
     for key, val in metrics.items():
         rprint(f" - [bold]{key}[/bold]: {val.avg:.4f}")
 
-    # Log to wandb
-    if cfg.wandb:
+    # Log to wandb iff a project name is set (see configs/train.yaml header).
+    if cfg.get("project"):
         log_dict = {f"val/{key}": meter.avg for key, meter in metrics.items()}
         wandb.log(log_dict, step=step)
         metrics_table = wandb.Table(columns=["name", *metrics.keys()])
@@ -189,9 +189,11 @@ def main(cfg: DictConfig):
     if cfg.seed:
         seed_everything(cfg.seed)
 
-    if cfg.wandb:
+    # wandb is enabled iff cfg.project is set; entity is optional (None ->
+    # uses the user's default wandb account). See configs/train.yaml header.
+    if cfg.get("project"):
         wandb.init(
-            entity="ut-amrl-amanda",
+            entity=cfg.get("entity"),
             dir=cfg.paths.output_dir,
             project=cfg.project,
             name=cfg.name,

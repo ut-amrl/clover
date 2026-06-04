@@ -1,0 +1,16 @@
+# Gallery (map) observations for building a standalone object map.
+# Uses a sequence split: these sequences form the map; the complementary set in
+# coda_map_query.yaml is used to query it. Override test_sequences to point at
+# your own gallery data.
+_target_: datasets.coda.CODataset
+root_dir: ${paths.data_dir}/CODa
+name: CODa_map_gallery
+split: "sequence"
+
+train_sequences: [20, 9, 5, 3, 16, 17]
+val_sequences: ${.train_sequences}
+test_sequences: [20, 9, 5, 3, 16, 17]
+
+skip_train: 50
+skip_val: 50
+skip_test: 50

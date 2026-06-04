@@ -1,0 +1,4 @@
+# MapCLOVER summary similarity: max (closest) cosine similarity over the set.
+_target_: map.scorers.closest.ClosestObjRepSimilarityScorer
+similarity_func:
+  _target_: map.scorers.similarity_funcs.CosineSimilarity

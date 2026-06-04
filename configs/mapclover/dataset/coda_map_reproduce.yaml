@@ -1,0 +1,18 @@
+# Region-based split test set (instances unseen by the region-trained model),
+# loaded across all sequences. The reproduction harness divides these
+# observations into map vs query sequences by route, in memory.
+_target_: datasets.coda.CODataset
+root_dir: ${paths.data_dir}/CODa
+name: CODa_map
+split: "region"
+
+# Mirror configs/dataset/coda_region.yaml's test region (x >= 0).
+train_region:
+  x: [0.0, .inf]
+  y: [-.inf, .inf]
+val_region: ${.train_region}
+test_region: ${.train_region}
+
+skip_train: 50
+skip_val: 50
+skip_test: 50

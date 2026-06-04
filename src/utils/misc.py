@@ -29,11 +29,28 @@ class AverageMeter(object):
 def load_model(model, ckpt_path):
     rprint(f"==> Loading model from {ckpt_path}")
     try:
-        ckpt = torch.load(ckpt_path, map_location="cpu")
-        model.net.load_state_dict(ckpt["net"])
-        if hasattr(model, "optimizer"):
+        # weights_only=False: released checkpoints (saved by the development
+        # repo) embed an OmegaConf config object under "cfg", which PyTorch
+        # >= 2.6 refuses to unpickle under the new weights_only=True default.
+        # These are trusted, locally-staged checkpoint files.
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        # Accept either "net" (this repo's save_model envelope) or "model"
+        # (the development repo at object-identification/ uses this name for
+        # the same underlying state_dict). The two repos chose different
+        # top-level keys; the contents are otherwise identical.
+        net_sd = ckpt.get("net", ckpt.get("model"))
+        if net_sd is None:
+            raise KeyError(
+                f"checkpoint at {ckpt_path} has no 'net' or 'model' state-dict key"
+            )
+        model.net.load_state_dict(net_sd)
+        # Optimizer/scheduler state is optional: released inference checkpoints
+        # ship net weights only (no "optimizer"/"scheduler" entries, or None).
+        # Only restore them when both the model has the attribute and the
+        # checkpoint actually carries the state.
+        if hasattr(model, "optimizer") and ckpt.get("optimizer") is not None:
             model.optimizer.load_state_dict(ckpt["optimizer"])
-        if hasattr(model, "scheduler"):
+        if hasattr(model, "scheduler") and ckpt.get("scheduler") is not None:
             model.scheduler.load_state_dict(ckpt["scheduler"])
         if "cfg" in ckpt:
             model.cfg = OmegaConf.create(ckpt["cfg"])

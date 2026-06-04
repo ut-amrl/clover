@@ -1,0 +1,4 @@
+# MapCLOVER summary function: k-means clustering of appearance descriptors.
+_target_: map.samplers.content_clustering.ContentClusteringObjRepSetExtractor
+random_seed: 42
+num_rep_per_obj: 5

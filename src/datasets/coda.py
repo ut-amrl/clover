@@ -20,6 +20,7 @@ from natsort import natsorted
 from rich import box
 from rich.console import Console
 from rich.table import Table
+import torch
 from torch.utils.data import Dataset
 from tqdm import tqdm
 
@@ -57,6 +58,11 @@ class CODataset(Dataset):
         self.transform = transform
         self.n_views = kwargs.get("n_views", 2)
         self.skip = kwargs.get(f"skip_{mode}", 1)
+        # Seed for the val/test split-halving shuffle. The paper-released
+        # training/eval used seed=42 to randomly halve the pooled val+test
+        # annotations (val = first half, test = second half). Reproducing
+        # the paper's reported test-set size requires keeping this default.
+        self.seed = kwargs.get("seed", 42)
 
         # Split-specific parameters
         if split == "region":
@@ -122,9 +128,18 @@ class CODataset(Dataset):
         self.weathers = []
         self.viewpoints = []
 
-        # Get Annotation Files to load
+        # Get Annotation Files to load.
+        # CODa Re-ID provides annotations for both cam0 and cam1, but the
+        # main paper used cam0 only: cam0 and cam1 are mounted close together
+        # on the robot and produce highly overlapping views, so using both
+        # would mostly duplicate observations rather than add information,
+        # while doubling load and training time. We mirror that choice here
+        # so released checkpoints are evaluated against the same observations
+        # they were trained against. To experiment with both cameras, add
+        # "cam1" back into the list below — but note that doing so changes
+        # the dataset size and may shift reported metrics.
         annotation_files = []
-        for cam in ["cam0", "cam1"]:
+        for cam in ["cam0"]:
             for seq_dir in natsorted(
                 [d for d in self.root_dir.glob(f"annotations/{cam}/*") if d.is_dir()]
             ):
@@ -135,6 +150,19 @@ class CODataset(Dataset):
                 # Anno files is per image -- need to associate image id to each instance
                 for annotation_file in natsorted([f for f in seq_dir.glob("*.json")]):
                     annotation_files.append(annotation_file)
+
+        # val/test split-halving. The paper-released training/eval shuffled the
+        # pooled per-sequence annotations with seed=42, then assigned the first
+        # half to "val" and the second half to "test". Reproducing the paper's
+        # reported test-set size requires the same shuffle and seed.
+        if self.mode in {"val", "test"}:
+            rng = random.Random(self.seed)
+            rng.shuffle(annotation_files)
+            half = len(annotation_files) // 2
+            if self.mode == "val":
+                annotation_files = annotation_files[:half]
+            else:
+                annotation_files = annotation_files[half:]
 
         # Load instance-level annotations
         for annotation_file in tqdm(
@@ -159,9 +187,14 @@ class CODataset(Dataset):
 
                     class_id = self.classes_id[class_name]
                     instance_id = int(instance["id"])
-                    cX = self.global_instances[class_id][instance_id][0]
-                    cY = self.global_instances[class_id][instance_id][1]
-                    cZ = self.global_instances[class_id][instance_id][2]
+                    # Skip instances absent from the global 3D bbox file instead of
+                    # crashing the whole frame on an empty-list index error. This can
+                    # happen when the per-frame annotations and 3d_bbox/global/ come
+                    # from mismatched dataset versions.
+                    global_bbox = self.global_instances[class_id].get(instance_id)
+                    if not global_bbox:
+                        continue
+                    cX, cY, cZ = global_bbox[0], global_bbox[1], global_bbox[2]
 
                     # NOTE: Region-based split
                     if (
@@ -194,6 +227,36 @@ class CODataset(Dataset):
             except Exception as e:
                 logger.error(f"Failed to load {annotation_file}: {e}")
                 continue
+
+        if len(self.image_files) == 0:
+            raise FileNotFoundError(
+                f"No CODa Re-ID annotations were loaded from {self.root_dir}. "
+                f"Verify that {self.root_dir}/annotations/cam0/<sequence>/*.json "
+                f"and {self.root_dir}/3d_bbox/global/*.json exist, and that the active "
+                f"split's selection criteria (split={self.split}, mode={self.mode}) match "
+                f"data on disk. See the Dataset Setup section of the README."
+            )
+
+        # Spot-check that the raw images the loader resolved are actually on
+        # disk. The annotation pack and the raw images are downloaded
+        # separately, and a user who fetched annotations but not images
+        # would otherwise get a cryptic OpenCV "(-215:Assertion failed)
+        # !_src.empty()" from a DataLoader worker. We probe a handful of
+        # entries — covering different sequences when possible — to surface
+        # a friendly error pointing at the download script.
+        n = len(self.image_files)
+        probe_idxs = sorted({0, n // 2, n - 1})
+        for idx in probe_idxs:
+            path = self.image_files[idx]
+            if not path.exists():
+                raise FileNotFoundError(
+                    f"CODa Re-ID raw image not found: {path}\n"
+                    f"Annotations loaded successfully ({n} samples), but the "
+                    f"raw images they reference are missing. Run "
+                    f"`./scripts/download_coda_raw.sh --all` (or `--sequences "
+                    f"<list>`) to fetch them, then retry. See the Dataset "
+                    f"Setup section of the README."
+                )
 
         # Remove instances with a single view
         self._remove_single_view_instances()
@@ -263,6 +326,23 @@ class CODataset(Dataset):
             f"[bold]CODa ({self.mode}) dataset path: '{self.root_dir}'[/bold]",
             style="dim",
         )
+        # Heads-up if the user is running against the 3-class default. The
+        # released CLOVER checkpoints for sequence and region splits were
+        # trained against this subset; paper Tables I and III report the same.
+        # Without this banner it's easy to miss that only 3 of the 8 dataset
+        # classes are being loaded.
+        if self.split in {"sequence", "region", "random"} and set(self.classes_id.keys()) == {
+            "Tree",
+            "Pole",
+            "Bollard",
+        }:
+            console.print(
+                f"[yellow]ⓘ  Loaded the 3-class default (Tree, Pole, Bollard) — "
+                f"matches the released checkpoints and paper Tables I / III. "
+                f"To load all 8 classes, edit `classes_id` in src/datasets/coda.py "
+                f"or override `train_classes` / `test_classes` via your experiment "
+                f"config.[/yellow]"
+            )
         console.print(
             f"Split: [bold cyan]{self.split}[/bold cyan], "
             f"Method: [bold cyan]{self.method}[/bold cyan], "
@@ -307,7 +387,7 @@ class CODataset(Dataset):
     def get_positive_idx(self, idx):
         pos_cls = self.classes[idx]
         pos_label = self.labels[idx]
-        candidates = [i for i in self.instance_indices_map[pos_cls][pos_label] if i != idx]
+        candidates = [i for i in self.instance_indices[pos_cls][pos_label] if i != idx]
         if len(candidates) < 1:
             logger.error(
                 f"No positive samples found for index {idx} (class: {pos_cls}, label: {pos_label})."
@@ -320,17 +400,17 @@ class CODataset(Dataset):
         anchor_label = self.labels[idx]
 
         # All available labels for this class except the anchor's label
-        neg_labels = [l for l in self.instance_indices_map[anchor_cls].keys() if l != anchor_label]
+        neg_labels = [l for l in self.instance_indices[anchor_cls].keys() if l != anchor_label]
         if neg_labels:
             # same class, different instance
             neg_cls = anchor_cls
             neg_label = np.random.choice(neg_labels)
         else:
             # no other labels in the same class, choose a different class
-            other_classes = [c for c in self.instance_indices_map.keys() if c != anchor_cls]
+            other_classes = [c for c in self.instance_indices.keys() if c != anchor_cls]
             neg_cls = np.random.choice(other_classes)
-            neg_label = np.random.choice(list(self.instance_indices_map[neg_cls].keys()))
-        candidates = self.instance_indices_map[neg_cls][neg_label]
+            neg_label = np.random.choice(list(self.instance_indices[neg_cls].keys()))
+        candidates = self.instance_indices[neg_cls][neg_label]
         return np.random.choice(candidates)
 
     def __len__(self):
@@ -374,7 +454,7 @@ class CODataset(Dataset):
             "class": self.classes[idx],
             "sequence": self.sequences[idx],
             "weather": self.weathers[idx],
-            "viewpoint": self.viewpoints[idx],
+            "viewpoint": torch.tensor(self.viewpoints[idx], dtype=torch.float),
         }
         return data
 

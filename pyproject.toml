@@ -9,10 +9,13 @@ dependencies = [
     "transformers==4.52.4",
     "opencv-python",
     "numpy",
+    "pillow",
+    "scikit-learn",
     "hydra-core",
     "natsort",
     "loguru",
     "rich",
+    "tqdm",
     "wandb",
 ]
 

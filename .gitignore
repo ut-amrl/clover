@@ -179,4 +179,5 @@ output/
 logs/
 data/
 pretrained_models/
+checkpoints/
 figure/

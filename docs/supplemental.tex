@@ -1,0 +1,374 @@
+% Supplemental material for CLOVER (IEEE RA-L 2025).
+% Compile with: pdflatex supplemental.tex
+%
+% Figure assets are expected under docs/figures/supplemental/. They can be
+% regenerated from the experiment logs under outputs/ in the development repo.
+
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,allcolors=blue}
+
+\graphicspath{{figures/supplemental/}}
+
+\title{Supplemental Material for \\
+       \textbf{CLOVER: Context-Aware Long-Term Object Viewpoint- and Environment- Invariant Representation Learning}}
+\author{Amanda Adkins \and Dongmyeong Lee \and Joydeep Biswas \\
+        \small The University of Texas at Austin}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This appendix collects additional results that complement the main
+IEEE RA-L paper but did not fit within its page limit. Each section provides
+extended ablations, qualitative comparisons, or sensitivity analyses referenced
+from the main paper.
+
+\tableofcontents
+
+% =====================================================================
+\section{CODa Re-ID Dataset Details}
+\label{sec:supp-dataset-details}
+
+The CODa Re-ID dataset includes 8 classes with a total of 557 objects. It
+provides comprehensive annotations for each image frame, including (1) bounding
+boxes, (2) segmentations, (3) instance labels, (4) camera poses, (5) object
+poses, and (6) weather conditions. Figure~\ref{fig:supp-object-examples} shows
+cropped examples of individual objects under different viewpoints and weather
+conditions, while Figure~\ref{fig:supp-coda-annotations} illustrates how
+annotations are defined within single images.
+Table~\ref{tab:supp-bb-size-dist} reports the variation in bounding-box sizes
+by semantic class.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{tree_14.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{pole_60.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{bollard_0.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{informational_sign_7.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{traffic_sign_0.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{trash_can_28.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{fire_hydrant_3.png}\par\vspace{0.1em}
+\includegraphics[width=\textwidth]{emergency_phone_0.png}
+\caption{Example images from the CODa Re-ID dataset. Each row shows images
+captured for the same object instance under different weather conditions and
+viewpoints, for tree, pole, bollard, informational sign, traffic sign, trash
+can, fire hydrant, and emergency phone, respectively. The images are cropped to
+focus on the object for better visibility in this figure only.}
+\label{fig:supp-object-examples}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{anno_6_644.png}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{anno_11_980.png}
+\end{subfigure}
+\caption{2D bounding-box annotations of object instances within a single image.
+The contextual image patches are post-processed by cropping around the bounding
+boxes.}
+\label{fig:supp-coda-annotations}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Distribution of bounding-box height and width for each class, given by
+the minimum, maximum, mean, and standard deviation (in pixels).}
+\label{tab:supp-bb-size-dist}
+\begin{tabular}{lrrrr rrrr}
+\toprule
+ & \multicolumn{4}{c}{Width (px)} & \multicolumn{4}{c}{Height (px)} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & min & max & mean & std dev & min & max & mean & std dev \\
+\midrule
+Tree               & 8  & 440 & 55.64 & 36.47  & 20 & 892  & 135.31 & 91.22  \\
+Pole               & 4  & 610 & 44.49 & 32.05  & 36 & 1022 & 258.41 & 128.53 \\
+Bollard            & 11 & 385 & 61.71 & 31.12  & 28 & 1021 & 96.30  & 63.07  \\
+Informational Sign & 8  & 251 & 42.51 & 25.31  & 36 & 929  & 151.17 & 84.53  \\
+Traffic Sign       & 9  & 540 & 52.21 & 41.94  & 20 & 867  & 200.15 & 112.16 \\
+Trash Can          & 17 & 373 & 62.77 & 34.55  & 30 & 1020 & 95.86  & 67.74  \\
+Fire Hydrant       & 20 & 153 & 35.43 & 11.38  & 37 & 340  & 80.40  & 28.47  \\
+Emergency Phone    & 10 & 301 & 47.22 & 36.22  & 51 & 871  & 300.13 & 162.51 \\
+\midrule
+All Classes        & 4  & 610 & 51.08 & 34.83  & 20 & 1022 & 188.82 & 126.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Experimental Setup Details}
+\label{sec:supp-experimental-setup}
+
+\subsection{Sequence-Based Dataset Split}
+\label{sec:supp-sequence-split}
+For experiments on lighting, weather, and viewpoint invariance, the dataset is
+split by sequence. Object observations in sequences 0, 1, 2, 6, 10, 12, and 13
+were used for training and validation, while observations in sequences 3, 4, 5,
+7, 9, 11, 16, 17, 18, 19, 20, and 21 were used for testing. Sequences 8, 14, 15,
+and 22 exist in upstream CODa but are absent from the CODa Re-ID annotation
+release and are therefore unused. The distribution of weather conditions across
+the sequences is given in Table~\ref{tab:supp-weather-sequences}.
+
+\begin{table}[h]
+\centering
+\caption{Weather conditions for each sequence used in the sequence-based split,
+with training sequences in bold.}
+\label{tab:supp-weather-sequences}
+\begin{tabular}{|l|l|}
+\hline
+Sunny & \textbf{6}, 3, 7, 11, 17, 18, 19, 20 \\ \hline
+Cloudy & \textbf{0}, \textbf{1}, \textbf{10}, \textbf{12}, 9, 21 \\ \hline
+Dark & \textbf{2}, 4, 5 \\ \hline
+Rainy & \textbf{13}, 16 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Region-Based Dataset Split}
+\label{sec:supp-region-split}
+For the unseen-instance and unseen-class generalization experiments, the dataset
+is split by spatial coordinates. Training and validation use only tree, pole, and
+bollard instances located where $x \leq 0$, while testing uses the tree, pole,
+and bollard instances in the remaining area ($x > 0$) together with the held-out
+classes (informational sign, traffic sign, trash can, fire hydrant, and emergency
+phone). The region boundary is illustrated in Figure~\ref{fig:supp-region-split},
+and the per-class instance counts are given in
+Table~\ref{tab:supp-region-split}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{region_split.png}
+\caption{Region-based dataset split. The boundary at $x = 0$ separates the
+training and validation region ($x \leq 0$) from the test region ($x > 0$).}
+\label{fig:supp-region-split}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Per-class instance counts for the region-based split. Counts are
+distinct object instances with at least one annotated observation. Trained
+classes (tree, pole, bollard) are partitioned by the region boundary at $x = 0$
+(train: $x \leq 0$; test: $x > 0$); the held-out classes are evaluated as unseen
+classes and reported as totals. The 557 instances are those observed in at least
+one image.}
+\label{tab:supp-region-split}
+\begin{tabular}{lcc}
+\toprule
+Class & Train ($x \leq 0$) & Test ($x > 0$) \\
+\midrule
+Tree               & 106 & 76 \\
+Pole               & 124 & 84 \\
+Bollard            & 35  & 2  \\
+Informational Sign & --  & 21 \\
+Traffic Sign       & --  & 69 \\
+Trash Can          & --  & 31 \\
+Fire Hydrant       & --  & 5  \\
+Emergency Phone    & --  & 4  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Additional Ablation: Triplet Loss + No Encoder MLP}
+\label{sec:supp-ablation-tripletnomlp}
+
+The main paper reports ablations removing either the encoder MLP or replacing
+the supervised contrastive loss with a triplet loss
+(Table~VI of the main paper). Removing both jointly was excluded for space.
+Table~\ref{tab:supp-ablation-tripletnomlp} reports the combined ablation on
+the sequence-based CODa Re-ID split.
+
+\begin{table}[h]
+\centering
+\caption{CLOVER ablation: combined effect of removing the encoder MLP and
+substituting the supervised contrastive loss with a triplet loss. Numbers are
+on the sequence-based CODa Re-ID test split.}
+\label{tab:supp-ablation-tripletnomlp}
+\begin{tabular}{lccc ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{All} & \multicolumn{3}{c}{Similar Illumination} & \multicolumn{3}{c}{Different Illumination} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & mAP & top-1 & top-5 & mAP & top-1 & top-5 & mAP & top-1 & top-5 \\
+\midrule
+CLOVER (ours)                & 0.811 & 0.876 & 0.939 & 0.802 & 0.838 & 0.915 & 0.765 & 0.828 & 0.903 \\
+Triplet Loss + No Encoder MLP & 0.516 & 0.675 & 0.818 & 0.499 & 0.601 & 0.750 & 0.441 & 0.560 & 0.718 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Compared to CLOVER, removing both components together drops mAP by roughly
+30 percentage points on all-illumination matching and by similar margins on
+the within- and across-illumination subsets. This is consistent with the
+single-component ablations in the main paper and confirms that the two
+contributions are complementary rather than redundant.
+
+% =====================================================================
+\section{YOLOv11-Detected Bounding Boxes: Full Sequence-Split Results}
+\label{sec:supp-yolov11}
+
+The main paper presents an abbreviated version of CLOVER's performance when
+using bounding boxes from a generic object detector (YOLOv11~\cite{ultralytics2023})
+in place of the dataset-provided annotations. Table~\ref{tab:supp-yolov11-full}
+gives the complete breakdown across illumination and viewpoint conditions on
+the sequence-based split.
+
+\begin{table*}[t]
+\centering
+\caption{Re-identification performance (mAP / top-1 / top-5) on seen instances
+using YOLOv11-generated bounding boxes, sequence-based CODa Re-ID split.}
+\label{tab:supp-yolov11-full}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc ccc ccc ccc ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{All} & \multicolumn{3}{c}{Similar Illum.} & \multicolumn{3}{c}{Different Illum.} & \multicolumn{3}{c}{Easy Viewpoint} & \multicolumn{3}{c}{Medium Viewpoint} & \multicolumn{3}{c}{Hard Viewpoint} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}\cmidrule(lr){17-19}
+ & mAP & top-1 & top-5 & mAP & top-1 & top-5 & mAP & top-1 & top-5 & mAP & top-1 & top-5 & mAP & top-1 & top-5 & mAP & top-1 & top-5 \\
+\midrule
+re-OBJ        & 0.452 & 0.635 & 0.787 & 0.434 & 0.551 & 0.719 & 0.316 & 0.498 & 0.645 & 0.562 & 0.652 & 0.722 & 0.260 & 0.282 & 0.461 & 0.246 & 0.251 & 0.500 \\
+WDISI         & 0.585 & 0.762 & 0.879 & 0.576 & 0.705 & 0.819 & 0.516 & 0.645 & 0.799 & 0.715 & 0.793 & 0.894 & 0.394 & 0.412 & 0.614 & 0.372 & 0.418 & 0.651 \\
+FFA           & 0.274 & 0.542 & 0.691 & 0.258 & 0.440 & 0.574 & 0.230 & 0.399 & 0.545 & 0.439 & 0.579 & 0.713 & 0.110 & 0.112 & 0.215 & 0.096 & 0.088 & 0.173 \\
+CLOVER (ours) & \textbf{0.882} & \textbf{0.920} & \textbf{0.963} & \textbf{0.886} & \textbf{0.894} & \textbf{0.956} & \textbf{0.846} & \textbf{0.887} & \textbf{0.938} & \textbf{0.923} & \textbf{0.931} & \textbf{0.967} & \textbf{0.824} & \textbf{0.831} & \textbf{0.916} & \textbf{0.815} & \textbf{0.839} & \textbf{0.932} \\
+\midrule
+Avg.\ Matches / Ref Set & \multicolumn{3}{c}{14.76 / 956} & \multicolumn{3}{c}{8.32 / 942} & \multicolumn{3}{c}{9.16 / 949} & \multicolumn{3}{c}{6.15 / 941} & \multicolumn{3}{c}{5.42 / 947} & \multicolumn{3}{c}{7.09 / 930} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+CLOVER's advantage over baselines is preserved when ground-truth bounding boxes
+are replaced with YOLOv11 detections, demonstrating that the method does not
+rely on the precision of dataset-provided annotations.
+
+% =====================================================================
+\section{Qualitative Dataset Comparison: CODa Re-ID vs.\ ScanNet}
+\label{sec:supp-dataset-comparison}
+
+CODa Re-ID and ScanNet differ substantially in viewpoint and illumination
+diversity. Figure~\ref{fig:supp-dataset-comparison-coda} shows representative
+CODa Re-ID instances under varied weather, lighting, and viewpoint, while
+Figure~\ref{fig:supp-dataset-comparison-scannet} shows a representative
+ScanNet instance whose views differ only in viewpoint.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{coda_reid_examples.png}
+\caption{Example CODa Re-ID instances across rows, with each row showing the
+same object captured under different weather, lighting, and viewpoint
+conditions.}
+\label{fig:supp-dataset-comparison-coda}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{scannet_example.png}
+\caption{Representative ScanNet instance: variation is limited to viewpoint;
+illumination and surrounding context remain similar across observations.}
+\label{fig:supp-dataset-comparison-scannet}
+\end{figure}
+
+This contrast motivates CODa Re-ID as a more demanding benchmark for
+viewpoint- and environment-invariant re-identification.
+
+% =====================================================================
+\section{Occlusion Robustness}
+\label{sec:supp-occlusion}
+
+\subsection{Performance Under Simulated Occlusion}
+We assessed CLOVER's robustness to occlusion by replacing randomly placed
+rectangular regions of each cropped input image with noise, sweeping the
+occluded area from 5\% to 50\%. Figures~\ref{fig:supp-occl-mAP},
+\ref{fig:supp-occl-top1}, and \ref{fig:supp-occl-top5} report mAP, top-1, and
+top-5 respectively as a function of occluded area on the sequence-based
+CODa Re-ID split.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{occlusion_chart_mAP.pdf}
+\caption{Performance under occlusion: mAP vs.\ percentage occluded area.}
+\label{fig:supp-occl-mAP}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{occlusion_chart_top-1.pdf}
+\caption{Performance under occlusion: top-1 accuracy vs.\ percentage occluded area.}
+\label{fig:supp-occl-top1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{occlusion_chart_top-5.pdf}
+\caption{Performance under occlusion: top-5 accuracy vs.\ percentage occluded area.}
+\label{fig:supp-occl-top5}
+\end{figure}
+
+CLOVER degrades gracefully: at 50\% simulated occlusion it remains comparable
+to or better than the strongest baseline at 5\% occlusion across all three
+metrics.
+
+\subsection{Naturally Occluded Examples in the Dataset}
+Beyond simulated occlusion, CODa Re-ID contains many naturally occluded
+observations. Figure~\ref{fig:supp-occl-examples} shows representative
+examples drawn from the test split.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{occlusion_dataset_examples.png}
+\caption{Naturally occluded objects in CODa Re-ID. Bounding boxes are shown in
+red. Occluding entities include pedestrians, cyclists, vegetation, and signs.}
+\label{fig:supp-occl-examples}
+\end{figure}
+
+% =====================================================================
+\section{Margin Sensitivity on Region Split and ScanNet}
+\label{sec:supp-margin}
+
+The main paper studies CLOVER's sensitivity to the bounding-box crop margin on
+the sequence-based split. Figures~\ref{fig:supp-margin-region} and
+\ref{fig:supp-margin-scannet} extend the same study to the region-based CODa
+Re-ID split and to ScanNet.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{margin_region.pdf}
+\caption{Margin sensitivity on the region-based CODa Re-ID split: mAP, top-1,
+and top-5 as a function of crop margin (in pixels).}
+\label{fig:supp-margin-region}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{margin_scannet.pdf}
+\caption{Margin sensitivity on ScanNet.}
+\label{fig:supp-margin-scannet}
+\end{figure}
+
+CLOVER tolerates a wide range of small crop margins on both splits. On the
+region-based CODa Re-ID split, performance peaks at margins around 25--50
+pixels and degrades as the margin becomes excessive. On ScanNet the
+performance is comparatively flat, plausibly because ScanNet lacks the dynamic
+elements (e.g., pedestrians, vehicles) whose presence in CODa Re-ID makes
+overly-large contexts harmful.
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{1}
+\bibitem{ultralytics2023} G.~Jocher, J.~Qiu, and A.~Chaurasia, ``Ultralytics
+YOLO,'' Jan.\ 2023. Available: \url{https://github.com/ultralytics/ultralytics}.
+\end{thebibliography}
+
+\end{document}

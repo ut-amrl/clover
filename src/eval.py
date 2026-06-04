@@ -156,8 +156,8 @@ def test(model, test_loader, cfg):
         for key, val in test_metrics.items():
             rprint(f"   - {key}: {val.avg:.4f}")
 
-    # Log to wandb
-    if cfg.get("wandb"):
+    # Log to wandb iff a project name is set (see configs/eval.yaml header).
+    if cfg.get("project"):
         log_test_metrics(metrics)
 
     # Save metrics
@@ -178,9 +178,11 @@ def main(cfg: DictConfig):
     if cfg.seed:
         seed_everything(cfg.seed)
 
-    if cfg.wandb:
+    # wandb is enabled iff cfg.project is set; entity is optional (None ->
+    # uses the user's default wandb account). See configs/eval.yaml header.
+    if cfg.get("project"):
         wandb.init(
-            entity="ut-amrl-amanda",
+            entity=cfg.get("entity"),
             dir=cfg.paths.output_dir,
             project=cfg.project,
             name=cfg.name,

@@ -1,0 +1,26 @@
+# @package _global_
+
+# Entry point: src/generate_map.py — build & serialize a MapCLOVER object map.
+# Defaults to MapCLOVER (content clustering). Shared model/paths come from the
+# repo config root; MapCLOVER-specific groups live under configs/mapclover/.
+defaults:
+  - _self_
+  - /model: clover
+  - /paths: default
+  - /mapclover/dataset@dataset: coda_map_gallery
+  - /mapclover/sampler: content_clustering
+
+data:
+  batch_size: 64
+  num_workers: 4
+
+project: "CLOVER (MapCLOVER)"
+task: "mapclover_generate"
+name: ${dataset.name}_${model.name}
+tags:
+  - "mapclover"
+  - "generate"
+
+ckpt_path: null
+seed: 42
+wandb: false

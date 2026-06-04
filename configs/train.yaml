@@ -5,7 +5,7 @@
 defaults:
   - _self_
   - model: clover
-  - dataset: coda
+  - dataset: coda_sequence
   - paths: default
   - hydra: default
   - experiment: null
@@ -17,7 +17,14 @@ train:
   max_epochs: 100
   early_stopping: 10
 
-project: "CLOVER (Object Re-Identification)"
+# Weights & Biases logging. wandb is enabled iff `project` is set to a
+# non-null value. To enable, set `project=my-clover-project` on the
+# command line (or here). Optionally also set `entity=my-team` to log to
+# a specific team account; if `entity` is null, wandb uses your default
+# account. The wandb library must be installed and the user logged in
+# (`wandb login`) for logging to succeed.
+project: null
+entity: null
 task: "train"
 name: ${dataset.name}_${model.name}
 tags:
@@ -27,4 +34,3 @@ tags:
 
 ckpt_path: null
 seed: 42
-wandb: True

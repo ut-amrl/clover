@@ -1,0 +1,4 @@
+# Baseline / ablation summary similarity: mean cosine similarity over the set.
+_target_: map.scorers.avg.AvgObjRepSimilarityScorer
+similarity_func:
+  _target_: map.scorers.similarity_funcs.CosineSimilarity

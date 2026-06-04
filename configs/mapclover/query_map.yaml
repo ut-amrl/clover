@@ -1,0 +1,36 @@
+# @package _global_
+
+# Entry point: src/query_map.py — inference: match query observations against a
+# saved map and emit top-N instance matches + scores (no ground truth).
+defaults:
+  - _self_
+  - /model: clover
+  - /paths: default
+  - /mapclover/dataset@dataset: coda_map_query
+  - /mapclover/scorer: closest
+
+data:
+  batch_size: 64
+  num_workers: 4
+
+project: "CLOVER (MapCLOVER)"
+task: "mapclover_query"
+name: ${dataset.name}_${model.name}
+tags:
+  - "mapclover"
+  - "query"
+
+# Path to a serialized map (sampled_objs.json) produced by generate_map.py.
+map_file: null
+
+query:
+  top_n: 5
+  # Optional image+bbox input mode (bring-your-own-detector). When images_dir is
+  # set, bboxes must point to a JSON list of
+  # {"image": <relative path>, "bbox": [x1, y1, x2, y2], "class": <optional int>}.
+  images_dir: null
+  bboxes: null
+
+ckpt_path: null
+seed: 42
+wandb: false

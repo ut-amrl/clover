@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import pathlib
 
 import cv2
@@ -23,7 +24,10 @@ if torch.cuda.get_device_properties(0).major >= 8:
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
 
-sam2_checkpoint = "../others/segment-anything-2/checkpoints/sam2_hiera_large.pt"
+sam2_checkpoint = os.environ.get(
+    "SAM2_CHECKPOINT_PATH",
+    "../others/segment-anything-2/checkpoints/sam2_hiera_large.pt",
+)
 model_cfg = "sam2_hiera_l.yaml"
 sam2_model = build_sam2(model_cfg, sam2_checkpoint, device="cuda")
 SAM2_PREDICTOR = SAM2ImagePredictor(sam2_model)
